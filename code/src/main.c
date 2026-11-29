@@ -179,11 +179,36 @@ void demo() {
 	freeNetwork(&network);
 }
 
+void freeEnergyDemo() {
+    SpikeNetwork network;
+    int layerSizes[4] = {10, 10, 10, 10};
+    float inputs[10] = {0, 0.1f, 0, 0.2f, 0, 0, 0, 0, 0, 0};
+    initSpikeNetwork(layerSizes, 4, &network);
+    setNetworkLock(&network, 0);
+    printf("Network initialized\n");
+    for(int i = 0; i < 5000; i++) {
+        updateSpikeNetwork(&network);
+        if(i % 1 == 0) {
+            printf("%d, %d, %d, %.3f, %.3f, %.3f\n", i, 
+                    network.spikes, network.errorSpikes, 
+                    getTotalPotential(&network), getTotalErrorPotential(&network),
+                    getWeightAverage(&network));
+        }
+
+        if(i == 3500) {
+            inputs[6] = 0.15f;
+        }
+
+        addInputCurrents(&network, inputs);
+    }
+    printf("Done\n");
+}
+
 int main(int argc, char** argv) {
 	printf("CUDA Predictive Coding\n");
 	if(argc > 1 && !strncmp(argv[1], "poop", 7)){
 	} else {
-		demo();
+		freeEnergyDemo();
 	}
 
 }
