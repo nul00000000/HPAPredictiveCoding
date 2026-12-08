@@ -3,3 +3,5 @@ extra.make
 .clangd
 obamasout
 .vscode
+out.csv
+out.txt
