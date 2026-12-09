@@ -229,7 +229,7 @@ void circularMotionExp() {
 	setNetworkLock(&network, 0);
 
 	//training
-	for(int i = 0; i < 200000; i++) {
+	for(int i = 0; i < 1000000; i++) {
 		if(rand() % 1000 == 0) {
 			clockwise = !clockwise;
 		}
@@ -264,7 +264,7 @@ void circularMotionExp() {
 			int cw = 0;
 			int ccw = 0;
 			for(int l = 0; l < 500; l++) {
-				ta += c ? 0.03f : -0.03f;
+				a += c ? 0.03f : -0.03f;
 				x = cosf(a) * 0.7f;
 				y = sinf(a) * 0.7f;
 
@@ -280,13 +280,23 @@ void circularMotionExp() {
 				inputs[36] = 0;
 				inputs[37] = 0;
 
+				updateSpikeNetwork(&network);
+
 				getInputSpikes(&network, testPoints);
 
+				// for(int p = 0; p < 38; p++) {
+				//	printf("%d ", testPoints[p]);
+				//}
+				//printf("\n");
 				cw += testPoints[36];
 				ccw += testPoints[37];
+
+				addInputCurrents(&network, inputs);
 			}
+			int correct = c ? cw : ccw;
+			int wrong = c ? ccw : cw;
 			//correct, wrong
-			printf("%d,%d,%d\n", i, c ? cw : ccw, c ? ccw : cw);
+			printf("%d,%d,%d,%d\n", i, correct, wrong, correct - wrong);
 			
 			setNetworkLock(&network, 0);
 		}
