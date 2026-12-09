@@ -44,4 +44,6 @@ float getTotalErrorPotential(SpikeNetwork* net);
 float getWeightAverage(SpikeNetwork* net);
 void setNetworkLock(SpikeNetwork* net, char locked);
 
+void getInputSpikes(SpikeNetwork* net, char* spikes);
+
 void trainSpikeNetwork(SpikeNetwork* net, float** inputs, int numSamples, int numTimesteps);

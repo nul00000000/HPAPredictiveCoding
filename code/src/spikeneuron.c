@@ -168,3 +168,9 @@ void setNetworkLock(SpikeNetwork* network, char locked) {
         network->layers[i].locked = locked;
     }
 }
+
+void getInputSpikes(SpikeNetwork* net, char* spikes) {
+    for(int i = 0; i < net->layers[0].numLower; i++) {
+        spikes[i] = net->layers[0].lower[i].spike;
+    }
+}

@@ -230,11 +230,11 @@ void circularMotionExp() {
 
 	//training
 	for(int i = 0; i < 200000; i++) {
-		if() {
-
+		if(rand() % 1000 == 0) {
+			clockwise = !clockwise;
 		}
 		//move according to current direction
-		a += clockwise ? 0.00003f : -0.00003f;
+		a += clockwise ? 0.03f : -0.03f;
 		x = cosf(a) * 0.7f;
 		y = sinf(a) * 0.7f;
 
@@ -250,11 +250,45 @@ void circularMotionExp() {
 		inputs[37] = !clockwise;
 
 		updateSpikeNetwork(&network);
-		if(i % 50 == 0) {
-			printf("%d, %d, %d, %.3f, %.3f, %.3f\n", i, 
-					network.spikes, network.errorSpikes, 
-					getTotalPotential(&network), getTotalErrorPotential(&network),
-					getWeightAverage(&network));
+
+		if(i % 1000 == 0) {
+			// printf("%d, %d, %d, %.3f, %.3f, %.3f\n", i, 
+			// 		network.spikes, network.errorSpikes, 
+			// 		getTotalPotential(&network), getTotalErrorPotential(&network),
+			// 		getWeightAverage(&network));
+			//test
+			char c = rand() % 2;
+			float ta = 0;
+			setNetworkLock(&network, 1);
+			char testPoints[38];
+			int cw = 0;
+			int ccw = 0;
+			for(int l = 0; l < 500; l++) {
+				ta += c ? 0.03f : -0.03f;
+				x = cosf(a) * 0.7f;
+				y = sinf(a) * 0.7f;
+
+				for(int j = 0; j < 6; j++) {
+					for(int k = 0; k < 6; k++) {
+						float fx = (j - 2.5f) / 2.5f;
+						float fy = (k - 2.5f) / 2.5f;
+						float distS = 1 - (sqrt((x - fx) * (x - fx) + (y - fy) * (y - fy)) / 8);
+						inputs[j * 6 + k] = (distS * distS) > 0.9f ? (distS - 0.9f) * 10.0f : 0.0f;
+					}
+				}
+				//let outputs vary by themselves
+				inputs[36] = 0;
+				inputs[37] = 0;
+
+				getInputSpikes(&network, testPoints);
+
+				cw += testPoints[36];
+				ccw += testPoints[37];
+			}
+			//correct, wrong
+			printf("%d,%d,%d\n", i, c ? cw : ccw, c ? ccw : cw);
+			
+			setNetworkLock(&network, 0);
 		}
 
 		addInputCurrents(&network, inputs);
