@@ -73,6 +73,17 @@ void print32x32Img(float* img) {
 	}
 }
 
+void printImg(float* img, int w, int h) {
+	for(int i = 0; i < h; i++) {
+		for(int j = 0; j < w; j++) {
+			int ind = (int) (fmax(fmin(img[i * w + j], 1.0f), 0.0f) * 91.0f);
+			printf("%c", cars[ind]);
+			// printf("%d ", ind);
+		}
+		printf("\n");
+	}
+}
+
 void demo() {
 	float* images[16];
 	float* imageout = (float*) malloc(32 * 32 * sizeof(float));
@@ -181,14 +192,14 @@ void demo() {
 
 void freeEnergyDemo() {
     SpikeNetwork network;
-    int layerSizes[4] = {10, 10, 10, 10};
+    int layerSizes[5] = {10, 10, 10, 10, 10};
     float inputs[10] = {0, 0.1f, 0, 0.2f, 0, 0, 0, 0, 0, 0};
-    initSpikeNetwork(layerSizes, 4, &network);
+    initSpikeNetwork(layerSizes, 5, &network);
     setNetworkLock(&network, 0);
     printf("Network initialized\n");
     for(int i = 0; i < 5000; i++) {
         updateSpikeNetwork(&network);
-        if(i % 1 == 0) {
+        if(i % 50 == 0) {
             printf("%d, %d, %d, %.3f, %.3f, %.3f\n", i, 
                     network.spikes, network.errorSpikes, 
                     getTotalPotential(&network), getTotalErrorPotential(&network),
@@ -204,11 +215,57 @@ void freeEnergyDemo() {
     printf("Done\n");
 }
 
+void circularMotionExp() {
+	float x;
+	float y;
+	float a = 0;
+	char clockwise;
+
+	SpikeNetwork network;
+	int layerSizes[4] = {38, 38, 38, 38};
+	float inputs[6 * 6 + 2];
+
+	initSpikeNetwork(layerSizes, 4, &network);
+	setNetworkLock(&network, 0);
+
+	//training
+	for(int i = 0; i < 200000; i++) {
+		if() {
+
+		}
+		//move according to current direction
+		a += clockwise ? 0.00003f : -0.00003f;
+		x = cosf(a) * 0.7f;
+		y = sinf(a) * 0.7f;
+
+		for(int j = 0; j < 6; j++) {
+			for(int k = 0; k < 6; k++) {
+				float fx = (j - 2.5f) / 2.5f;
+				float fy = (k - 2.5f) / 2.5f;
+				float distS = 1 - (sqrt((x - fx) * (x - fx) + (y - fy) * (y - fy)) / 8);
+				inputs[j * 6 + k] = (distS * distS) > 0.9f ? (distS - 0.9f) * 10.0f : 0.0f;
+			}
+		}
+		inputs[36] = clockwise;
+		inputs[37] = !clockwise;
+
+		updateSpikeNetwork(&network);
+		if(i % 50 == 0) {
+			printf("%d, %d, %d, %.3f, %.3f, %.3f\n", i, 
+					network.spikes, network.errorSpikes, 
+					getTotalPotential(&network), getTotalErrorPotential(&network),
+					getWeightAverage(&network));
+		}
+
+		addInputCurrents(&network, inputs);
+	}
+}
+
 int main(int argc, char** argv) {
 	printf("CUDA Predictive Coding\n");
-	if(argc > 1 && !strncmp(argv[1], "poop", 7)){
-	} else {
+	if(argc > 1 && !strncmp(argv[1], "free", 4)){
 		freeEnergyDemo();
+	} else {
+		circularMotionExp();
 	}
-
 }

@@ -5,7 +5,7 @@
 #define LATENT_LEAK (0.99f)
 
 #define WEIGHT_INCREASE (1.1f)
-#define WEIGHT_LEAK (0.999f)
+#define WEIGHT_LEAK (0.997f)
 
 void initSpikeNeuron(SpikeNeuron* n) {
 	n->x = 0.0f;
