@@ -5,3 +5,6 @@ obamasout
 .vscode
 out.csv
 out.txt
+code/data/
+code/output/
+.DS_Store
